@@ -48,7 +48,7 @@ for i in range(len(E_beta)):
 
 print(beta_max)
 
-
+print(E_max)
 
 plt.figure(figsize=(8, 4.5))
 plt.plot(beta, E_annual, color='#2a78d6', lw=1.8)
