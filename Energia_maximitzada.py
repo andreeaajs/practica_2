@@ -26,8 +26,8 @@ F=P_s/(4*np.pi*d_obs**2) #flux de radiació solar a una distancia d (hem de fica
 # per lo petita que es la placa, podem considerar que nomès arriben els raigs en una direccio, que sera exactament la del vector que uneix el nostre punt amb el sol
 
 
-beta = np.linspace(0, np.pi/2, 101) #vect de angles de prova
-E_beta = []
+beta = np.linspace(-np.pi/2, np.pi/2, 101) #vect de angles de prova
+
 E_annual=[]
 for b in beta:
     u_beta = np.array([0, -np.sin(b), np.cos(b)])
@@ -37,8 +37,8 @@ for b in beta:
 
     n_dies = len(P) // 24
     E_diaria = P[:n_dies * 24].reshape(n_dies, 24).sum(axis=1) / 1000.0
-    E_beta.append(E_diaria)
     E_annual.append(np.sum(E_diaria))
+
     
 
 E_max=np.max(E_annual)
