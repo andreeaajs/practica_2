@@ -10,7 +10,7 @@ plt.show = _show
 plt.close('all')
 
 UA = 1.495978707e11
-A=10 # area placa (canviar)
+A=2 # area placa (canviar)
 R_T_real = 6.371e6
 P_s=3.828e26 #potencia emessa pel sol
 
@@ -27,7 +27,7 @@ F=P_s/(4*np.pi*d_obs**2) #flux de radiació solar a una distancia d (hem de fica
 
 
 beta = np.linspace(0, np.pi/2, 101) #vect de angles de prova
-gamma=np.linspace(0, 2*np.pi, 202)
+gamma=np.linspace(0, 2*np.pi, 201)
 
 E_annual=[]
 for b in beta:
