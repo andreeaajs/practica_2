@@ -42,7 +42,7 @@ for b in beta:
     
 
 E_max=np.max(E_annual)
-for i in range(len(E_beta)):
+for i in range(len(beta)):
     if E_annual[i] == E_max:
         beta_max=beta[i]
 
