@@ -5,7 +5,7 @@ T0 = 10 # FICAR LA HORA A LA QUE LA TERRA PASSA PEL PERIHELI
 
 _show = plt.show
 plt.show = lambda *a, **k: None
-from ResolucioEDO import x_t, y_t, r, s_3D, t_h
+from ResolucioEDO_RK4 import x_t, y_t, r, s_3D, t_h
 from Coordenades_respecte_centre_de_la_terra import r_t, matriu_Y, matriu_z, theta_0,w,r_I
 plt.show = _show
 plt.close('all')                   
