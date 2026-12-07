@@ -10,10 +10,10 @@ plt.show = _show
 plt.close('all')
 
 UA = 1.495978707e11
-A=10 # area placa (canviar)
+A=2 # area placa (canviar)
 R_T_real = 6.371e6
 P_s=3.828e26 #potencia emessa pel sol
-
+P_teo=20**3
 
 d= np.sqrt(x_t**2+y_t**2)*UA/a # per passar de unitats reduides a metres 
 d_obs= np.sqrt(d**2+R_T_real**2-2*d*R_T_real*s_zenit)# passar R_T a metres
@@ -26,10 +26,10 @@ F=P_s/(4*np.pi*d_obs**2) #flux de radiació solar a una distancia d (hem de fica
 # per lo petita que es la placa, podem considerar que nomès arriben els raigs en una direccio, que sera exactament la del vector que uneix el nostre punt amb el sol
 
 P=F*np.maximum(0.0, s_zenit)*A #potencia que arriba a la placa solar (np.maximum per evitar potencies negatives de nit)
+P_gen=(P/P_teo)*400
 
-
-n_dies = len(P) // 24
-E_diaria = P[:n_dies * 24].reshape(n_dies, 24).sum(axis=1) / 1000.0
+n_dies = len(P_gen) // 24
+E_diaria = P_gen[:n_dies * 24].reshape(n_dies, 24).sum(axis=1) / 1000.0
 
 
 
