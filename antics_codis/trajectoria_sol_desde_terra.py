@@ -3,16 +3,19 @@ import matplotlib.pyplot as plt
 
 T0 = 10 # FICAR LA HORA A LA QUE LA TERRA PASSA PEL PERIHELI 
 
+# cridem totes les funcions que necessitem i tanquem els plots 
 _show = plt.show
 plt.show = lambda *a, **k: None
-from ResolucioEDO_RK4 import x_t, y_t, r, s_3D, t_h
-from Coordenades_respecte_centre_de_la_terra import r_t, matriu_Y, matriu_z, theta_0,w,r_I
+from antics_codis.ResolucioEDO_RK4 import x_t, y_t, r, s_3D, t_h
+from antics_codis.Coordenades_respecte_centre_de_la_terra import r_t, matriu_Y, matriu_z, theta_0,w,r_I
 plt.show = _show
-plt.close('all')                   
+plt.close('all')  
 
+
+# definim el vector de posició del sol respecte a la terra en unitats reduides
 x_t, y_t = np.array(x_t), np.array(y_t)    
 
-s_I=matriu_Y.T @ matriu_z.T @ s_3D # sol en el sistema terra (transformació inversa)
+s_I=matriu_Y.T @ matriu_z.T @ s_3D #  vector delsol en el sistema terra (transformació inversa)
 alpha = np.arctan2(s_I[1], s_I[0]) # angle del Sol al voltant de l'eix de la Terra, visualitzat com si la Terra no gires [-pi,pi]
 ah = 2*np.pi/24*(t_h + T0 - 12) # angle horari del sol (val zero al mig dia)
 

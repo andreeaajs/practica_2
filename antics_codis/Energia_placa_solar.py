@@ -3,9 +3,9 @@ import matplotlib.pyplot as plt
 
 _show = plt.show
 plt.show = lambda *a, **k: None
-from ResolucioEDO_RK4 import a 
-from trajectoria_sol_desde_terra import  x_t, y_t, t_h, s_zenit
-from Coordenades_respecte_centre_de_la_terra import R_T
+from antics_codis.ResolucioEDO_RK4 import a 
+from antics_codis.trajectoria_sol_desde_terra import  x_t, y_t, t_h, s_zenit
+from antics_codis.Coordenades_respecte_centre_de_la_terra import R_T
 plt.show = _show
 plt.close('all')
 

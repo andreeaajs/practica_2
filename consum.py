@@ -3,11 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-_show = plt.show
-plt.show = lambda *a, **k: None
-from Energia_placa_solar import E_diaria
-plt.show = _show
-plt.close('all')
+from energia import E_diaria
 
 dades = pd.read_csv(
     "curva_carga_horaria.csv",
