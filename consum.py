@@ -54,8 +54,6 @@ while min(energia_total) < 0:
     energia_total = np.cumsum(diferencia_2)
     N_2 += 1
 
-
-
 print(N-1)
 print(N_2-1)
 
@@ -66,3 +64,4 @@ plt.show()
 plt.plot(dies, E_diaria_consum)
 plt.plot(dies, (N_2-1)*E_diaria_alineada)
 plt.show()
+

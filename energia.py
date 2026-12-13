@@ -29,6 +29,8 @@ P=F*np.maximum(0.0, s_zenit)*A #potencia que arriba a la placa solar (np.maximum
 P_gen=(P/P_teo)*400
 
 n_dies = len(P_gen) // 24
+
+E_horaria = P_gen[:n_dies*24] / 1000.0
 E_diaria = P_gen[:n_dies * 24].reshape(n_dies, 24).sum(axis=1) / 1000.0
 
 # OPTIMITZACIÓ NOMÉS DE LA INCLINACIÓ beta
