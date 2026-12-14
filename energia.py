@@ -35,8 +35,7 @@ E_diaria = P_gen[:n_dies * 24].reshape(n_dies, 24).sum(axis=1) / 1000.0
 
 # OPTIMITZACIÓ NOMÉS DE LA INCLINACIÓ beta
 
-def optimitza_beta():
-    A=10 # area placa (canviar)
+def optimitza_beta(A):
 
     beta = np.linspace(-np.pi/2, np.pi/2, 101) #vect de angles de prova
 
@@ -74,7 +73,7 @@ def optimitza_beta():
 
 # OPTIMITZACIÓ D'INCLINACIÓ beta I ORIENTACIÓ gamma
 
-def optimitza_beta_gamma():
+def optimitza_beta_gamma(A):
     beta = np.linspace(0, np.pi/2, 101) #vect de angles de prova
     gamma=np.linspace(0, 2*np.pi, 201)
 
@@ -140,5 +139,5 @@ if __name__ == "__main__":
     plt.tick_params(direction='in')
     plt.show()
 
-    optimitza_beta()
-    optimitza_beta_gamma()
+    optimitza_beta(A)
+    optimitza_beta_gamma(A)
