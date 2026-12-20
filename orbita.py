@@ -105,27 +105,3 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     plt.legend()
     plt.show()
 
-# TERRA - LLUNA
-'''
-ml = 1
-M = 3
-mt = 2
-
-def der_vx_t(x_t,y_t,x_l,y_l):
-    dervx = -x_t/((x_t**2+y_t**2)**(3/2)) - (x_t - x_l)*((ml/M)(1/((x_t - x_l)**2 + (y_t - y_l)**2)**(3/2)))
-    return dervx
-
-def der_vy_t(x_t,y_t,x_l,y_l):
-    dervy = -y/((x_t**2+y_t**2)**(3/2)) - (y_t - y_l)*((ml/M)(1/((x_t - x_l)**2 + (y_t - y_l)**2)**(3/2)))
-    return dervy
-
-def der_vx_l(x_t,y_t,x_l,y_l):
-    dervx = -x_l/((x_l**2+y_l**2)**(3/2)) + (x_t - x_l)*((mt/M)(1/((x_t - x_l)**2 + (y_t - y_l)**2)**(3/2)))
-    return dervx
-
-def der_vy_l(x_t,y_t,x_l,y_l):
-    dervy = -y_l/((x_l**2+y_l**2)**(3/2)) + (y_t - y_l)*((mt/M)(1/((x_t - x_l)**2 + (y_t - y_l)**2)**(3/2)))
-    return dervy
-
-#FALTA ACABAR I MODIFICAR A PARTIR D'AQUI!!!!!
-'''

@@ -118,7 +118,8 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     plt.figure(figsize=(8, 4.5))
     plt.plot(x_tTL, y_tTL, label="Posició Terra")
     plt.show()
-    K = 2000   # factor d'exageració del zig-zag
+
+K = 2000       # factor d'exageració del zig-zag
 x_exag = np.array(x_t) - K*(M_LLUNA/M)*relx
 y_exag = np.array(y_t) - K*(M_LLUNA/M)*rely
 
