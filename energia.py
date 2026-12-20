@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # dades de l'òrbita i de la posició del Sol (orbita.py i posicio_sol.py)
+from clima import T_REF, CSI_h, T_amb, NOCT, COEF_T
 from orbita_terrasola import a 
 from posició_sol import x_t, y_t, t_h, s_zenit, u_Z, s_I, s_nord, s_est, R_T
 from Constants import UA, R_T_real,A, P_s, P_teo
@@ -19,8 +20,24 @@ F=P_s/(4*np.pi*d_obs**2) #flux de radiació solar a una distancia d (hem de fica
 
 # PLACA HORITZONTAL
 
-P=F*np.maximum(0.0, s_zenit)*A #potencia que arriba a la placa solar (np.maximum per evitar potencies negatives de nit)
+P_cel_clar=F*np.maximum(0.0, s_zenit)*A #potencia que arriba a la placa solar (np.maximum per evitar potencies negatives de nit)
+P=P_cel_clar*CSI_h #potencia que arriba a la placa solar amb el clima (np.maximum per evitar potencies negatives de nit)
 P_gen=(P/P_teo)*400
+
+# Irradiància sobre el panell [W/m²]
+G_panel = P / A
+
+# Temperatura de la cèl·lula [°C]
+T_cel = T_amb + ((NOCT-20)/800)*G_panel
+
+# Factor de correcció per temperatura
+factor_temp = 1 + COEF_T*(T_cel-T_REF)
+
+# Potència final
+P_gen = P_gen * factor_temp
+
+P_gen = np.maximum(P_gen, 0)
+
 
 n_dies = len(P_gen) // 24
 
@@ -38,8 +55,8 @@ def optimitza_beta(A):
         u_beta = np.array([0, -np.sin(b), np.cos(b)])
         s_beta = u_beta[1]*s_nord + u_beta[2]*s_zenit
         s_beta_util = np.where(s_zenit > 0, np.maximum(0.0, s_beta), 0.0)
-        P=F*s_beta_util*A #potencia que arriba a la placa solar (np.maximum per evitar potencies negatives de nit)
-
+        P_cel_clar = F * s_beta_util * A  #potencia que arriba a la placa solar (np.maximum per evitar potencies negatives de nit)
+        P = P_cel_clar * CSI_h
         n_dies = len(P) // 24
         E_diaria = P[:n_dies * 24].reshape(n_dies, 24).sum(axis=1) / 1000.0
         E_annual.append(np.sum(E_diaria))
@@ -78,8 +95,11 @@ def optimitza_beta_gamma(A):
             u_beta_gamma= np.array([np.sin(g)*np.sin(b), np.sin(b)*np.cos(g), np.cos(b)])
             s_beta_gamma = u_beta_gamma[0]*s_est + u_beta_gamma[1]*s_nord + u_beta_gamma[2]*s_zenit
             s_beta_gamma_util = np.where(s_zenit > 0, np.maximum(0.0, s_beta_gamma), 0.0)
-            P=F*s_beta_gamma_util*A #potencia que arriba a la placa solar (np.maximum per evitar potencies negatives de nit)
-            P_gen=(P/P_teo)*400
+            P_cel_clar = F * s_beta_gamma_util * A
+            # Aplicar CSI mensual
+            P = P_cel_clar * CSI_h
+            # Potència elèctrica generada
+            P_gen = (P/P_teo)*400
             n_dies = len(P_gen) // 24
             E_diaria = P_gen[:n_dies * 24].reshape(n_dies, 24).sum(axis=1) / 1000.0
             E_annual_gamma.append(np.sum(E_diaria))
