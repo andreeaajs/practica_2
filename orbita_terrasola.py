@@ -1,11 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-# PARÀMETRES DE L'ÒRBITA DE LA TERRA
-a= (2*np.pi)**(-2/3) # semieix major de l'òrbita de la terra per GM=1
-e = 0.01671123 # excentricitat de l'òrbita de la terra
-h = 365.256 * 24 # hores en un any sideral
-
+from Constants import a, h, e
 
 def der_vx(x,y):
     dervx = -x/((x**2+y**2)**(3/2))
@@ -19,9 +15,6 @@ x_0 = a*(1 - e)
 v_y_0 = np.sqrt((1/a)*(1+e)/(1-e)) 
 y_0 = 0
 v_x_0 = 0
-
-h = 1/(365.256 * 24)
-
 
 # MÈTODE DE RUNGE-KUTTA D'ORDRE 4 PER RESOLDRE L'EDO DE L'ÒRBITA DE LA TERRA
 

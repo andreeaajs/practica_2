@@ -1,11 +1,9 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import math as math
-
+from Constants import a,e, R_LLUNA, L_UNIT, G, M, V_UNIT, M_TERRA, M_LLUNA
 #Ho farem calculant l'òrbita del centre de masses i després trobant com es mouen la terra i la lluna respecte aquest
-
 #eq's a resoldre
-
 def der_vx(x,y):
     dervx = -x/((x**2+y**2)**(3/2))
     return dervx
@@ -13,21 +11,6 @@ def der_vx(x,y):
 def der_vy(x,y):
     dervy = -y/((x**2+y**2)**(3/2))
     return dervy
-
-#constants
-UA=1.495978707e11
-a= (2*np.pi)**(-2/3) # semieix major de l'òrbita de la terra per GM=1
-e = 0.01671123 # excentricitat de l'òrbita de la terra
-h = 365.256 * 24 # hores en un any sideral
-RTLL=384 #distància terr lluna en òrbita circular
-G = 6.67430e-11 # Constant gravitacional (m^3 / (kg * s^2))
-M_TERRA = 5.9722e24 # Massa de la Terra (kg)
-R_LLUNA = 3.844e8 # Radi orbital mitjà de la Lluna (m)
-M_LLUNA = 7.342e22  
-M_SOL = 1.9885e30  
-M=M_TERRA+M_LLUNA
-L_UNIT = UA/a
-V_UNIT = L_UNIT / (365.256*24*3600) 
 
 #condicions inicials terra (coses repetides que s'hauran de treure)
 x_0T = a*(1 - e)
@@ -119,14 +102,14 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     plt.plot(x_tTL, y_tTL, label="Posició Terra")
     plt.show()
 
-K = 2000       # factor d'exageració del zig-zag
-x_exag = np.array(x_t) - K*(M_LLUNA/M)*relx
-y_exag = np.array(y_t) - K*(M_LLUNA/M)*rely
+    K = 2000       # factor d'exageració del zig-zag
+    x_exag = np.array(x_t) - K*(M_LLUNA/M)*relx
+    y_exag = np.array(y_t) - K*(M_LLUNA/M)*rely
 
-plt.figure(figsize=(6, 6))
-plt.plot(np.array(x_t)/a, np.array(y_t)/a, "k", lw=0.8, label="CM")
-plt.plot(x_exag/a, y_exag/a, lw=0.5, label=f"Terra (zig-zag ×{K})")
-plt.axis("equal"); plt.legend(); plt.show()
+    plt.figure(figsize=(8, 4.5))
+    plt.plot(x_t, y_t, label='Posició terra', color='pink')
+    plt.plot(x_exag, y_exag, label="Posició Terra zigzag")
+    plt.show()
 
 
 
