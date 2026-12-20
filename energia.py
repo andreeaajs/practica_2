@@ -2,14 +2,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # dades de l'òrbita i de la posició del Sol (orbita.py i posicio_sol.py)
-from orbita import a 
+from orbita_terrasola import a 
 from posició_sol import x_t, y_t, t_h, s_zenit, u_Z, s_I, s_nord, s_est, R_T
-
-UA = 1.495978707e11
-A=2 # area placa (canviar)
-R_T_real = 6.371e6
-P_s=3.828e26 #potencia emessa pel sol
-P_teo=10**3*A # MODIFICAT (abans 20**3): potència que rep la placa a 10^3 W/m^2 -> dona els 400 W màxims
+from Constants import UA, R_T_real,A, P_s, P_teo
 
 
 d= np.sqrt(x_t**2+y_t**2)*UA/a # per passar de unitats reduides a metres 
@@ -21,7 +16,6 @@ F=P_s/(4*np.pi*d_obs**2) #flux de radiació solar a una distancia d (hem de fica
 # angle zenital = angle respecte la normal a la superficie de la terra
 # ens volem quedar amb la component perpendicular del feix a la placa
 # per lo petita que es la placa, podem considerar que nomès arriben els raigs en una direccio, que sera exactament la del vector que uneix el nostre punt amb el sol
-
 
 # PLACA HORITZONTAL
 
