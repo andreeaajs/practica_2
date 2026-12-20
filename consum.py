@@ -127,3 +127,38 @@ plt.plot(dies, E_diaria_consum)
 plt.plot(dies, (N_2-1)*E_diaria_alineada)
 plt.show()
 
+
+from math import ceil
+from energia import E_horaria_mobil
+
+# --- paràmetres del seguidor (REVISAR, són orientatius) ---
+preu_tracker = 800            # € per seguidor
+vida_tracker = 20             # anys
+manteniment_tracker = 20      # €/any per seguidor
+panells_per_tracker = 1       # plaques que mou cada seguidor
+
+E_alineada_mobil = np.roll(E_horaria_mobil, -(dif_dies*24 + dif_hora))
+
+def cost_anual_mobil(N_p, N_b, E_al_mobil, consum):
+    cost_base = cost_anual(N_p, N_b, E_al_mobil, consum)   # reutilitza la teva funció
+    N_trackers = ceil(N_p / panells_per_tracker)
+    return cost_base + N_trackers*(preu_tracker/vida_tracker + manteniment_tracker)
+
+cost_mobil = np.array([[cost_anual_mobil(N_p, N_b, E_alineada_mobil, consum)
+                        for N_b in N_bateries] for N_p in N_panells])
+
+i2, j2 = np.unravel_index(cost_mobil.argmin(), cost_mobil.shape)
+print(f"FIXA:  {N_panells[i]} panells, {N_bateries[j]} bateries, {cost[i,j]:.2f} €/any")
+print(f"MÒBIL: {N_panells[i2]} panells, {N_bateries[j2]} bateries, {cost_mobil[i2,j2]:.2f} €/any")
+print(f"Estalvi del mòbil respecte la fixa: {cost[i,j] - cost_mobil[i2,j2]:+.2f} €/any")
+
+# cost òptim del cas mòbil SENSE comptar el seguidor
+cost_mobil_sense = np.array([[cost_anual(N_p, N_b, E_alineada_mobil, consum)
+                              for N_b in N_bateries] for N_p in N_panells])
+c_ms = cost_mobil_sense.min()
+i3, _ = np.unravel_index(cost_mobil_sense.argmin(), cost_mobil_sense.shape)
+
+estalvi_brut = cost[i, j] - c_ms                     # €/any que "regala" el moviment
+N_t = ceil(N_panells[i3] / panells_per_tracker)
+preu_max = (estalvi_brut / N_t - manteniment_tracker) * vida_tracker
+print(f"Preu màxim rendible per seguidor: {preu_max:.0f} €")

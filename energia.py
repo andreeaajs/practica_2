@@ -142,6 +142,16 @@ def optimitza_beta_gamma(A):
     return beta_max, gamma_max, E_max
 
 
+# PLACA MÒBIL (2 eixos: la normal sempre apunta al Sol) 
+cos_mobil = np.where(s_zenit > 0, 1.0, 0.0)   # incidència perpendicular tot el dia
+P_mobil = F * cos_mobil * A * CSI_h
+P_gen_mobil = (P_mobil / P_teo) * 400
+T_cel_mobil = T_amb + ((NOCT - 20) / 800) * (P_mobil / A)
+P_gen_mobil = P_gen_mobil * (1 + COEF_T * (T_cel_mobil - T_REF))
+P_gen_mobil = np.maximum(P_gen_mobil, 0)
+
+E_horaria_mobil = P_gen_mobil / 1000.0    # kWh/h per placa
+
 # GRAFICS
 if __name__ == "__main__":
     # Només s'executa si corres energia.py directament (consum.py no el dispara)
