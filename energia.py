@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 
 # dades de l'òrbita i de la posició del Sol (orbita.py i posicio_sol.py)
 from clima import T_REF, CSI_h, T_amb, NOCT, COEF_T
-from orbita_terrasola import a 
+from orbita import a 
 from posició_sol import x_t, y_t, t_h, s_zenit, u_Z, s_I, s_nord, s_est, R_T
 from Constants import UA, R_T_real,A, P_s, P_teo
 
