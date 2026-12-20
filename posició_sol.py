@@ -1,5 +1,4 @@
 import numpy as np
-import math as mth
 import matplotlib.pyplot as plt
 
 # COORDENADES RESPECTE EL CENTRE DE LA TERRA
@@ -30,7 +29,7 @@ def r_t(t):
 T0 = 10 # FICAR LA HORA A LA QUE LA TERRA PASSA PEL PERIHELI 
 
 # dades de l'òrbita (orbita.py)
-from orbita import x_t, y_t, r, s_3D, t_h
+from orbita import x_t, y_t, s_3D, t_h
 
 
 # definim el vector de posició del sol respecte a la terra en unitats reduides
