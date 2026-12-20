@@ -1,33 +1,38 @@
 import matplotlib.pyplot as plt
+import numpy as np
 
-'''''
-x_t, y_t, r, s_3D, t_h = rk4(X0CM,Y0CM, VX0CM, VY0CM)
-from orbita_terrasola import x_t as x_tT, y_t as y_tT, t_h as t_hT
+import Solucions_analítiques as solan
+import orbita_terrasola as TS
+a=solan.a
+x4, y4, r4, s_3D4, t_h4 = TS.rk4()
+x2, y2,r2,s_3D2, t_h2 = TS.rk2()
+x4, y4, x2, y2 = map(np.array, (x4, y4, x2, y2))
 
-if __name__ == "__main__": # per tal de que no s'executi quan es fa importació del mòdul
+assert len(solan.x) == len (x4) == len(x2)
 
-    x_cm, y_cm = np.array(x_t)/a, np.array(y_t)/a
-    x_T, y_T = np.array(x_tT)/a, np.array(y_tT)/a
-    r_cm = np.hypot(x_cm, y_cm)
-    r_T = np.hypot(x_T, y_T)
-    dies = t_h/24
+err4 = np.hypot(x4-solan.x, y4-solan.y)/a
+err2 = np.hypot(x2-solan.x, y2-solan.y)/a
+print(f"error màxim RK4 = {err4.max():.2e} UA")
+print(f"error màxim RK2 = {err2.max():.2e} UA")
 
+if __name__ == "__main__":
+    # 1) òrbites, eixos NO iguals (figsize 8x4.5)
     plt.figure(figsize=(8, 4.5))
-    plt.plot(x_tT, y_tT, "k", lw=4, alpha=0.25, label="Terra sola")
-    plt.plot(x_t, y_t, label="CM Terra-Lluna")
-
-     # 2) Distància al Sol
-    plt.figure(figsize=(8, 4.5))
-    plt.plot(dies, r_T, "k", lw=4, alpha=0.25, label="Terra sola")
-    plt.plot(dies, r_cm, label="CM Terra-Lluna")
-    plt.xlabel("dies"); plt.ylabel("r (UA)")
-    plt.title("Distància al Sol")
-    plt.legend(fontsize=8)
-    
-    # 3) Diferència de distància al Sol
-    plt.figure(figsize=(8, 4.5))
-    plt.plot(dies, (r_cm - r_T)*1e3)
-    plt.xlabel("dies"); plt.ylabel("r_CM − r_Terra (10⁻³ UA)")
-    plt.title("Diferència de distància al Sol")
+    plt.plot(solan.x/a, solan.y/a, "k", lw=4, alpha=.25, label="Analítica")
+    plt.plot(x4/a, y4/a, label="RK4")
+    plt.plot(x2/a, y2/a, "--", label="RK2")
+    plt.plot(0, 0, "o", color="gold", ms=9, label="Sol")
+    plt.xlabel("x (UA)"); plt.ylabel("y (UA)")
+    plt.legend(loc="center", fontsize=8)
+    plt.title("Òrbita de la Terra (eixos amb escala diferent)")
     plt.show()
-'''''
+
+
+    # 2) Error respecte l'analítica (escala logarítmica)
+    plt.figure(figsize=(8, 4.5))
+    plt.semilogy(solan.dies, err4 + 1e-17, label="RK4")
+    plt.semilogy(solan.dies, err2 + 1e-17, label="RK2")
+    plt.xlabel("dies"); plt.ylabel("|posició numèrica − analítica| (UA)")
+    plt.title("Error dels mètodes numèrics")
+    plt.legend()
+    plt.show()
