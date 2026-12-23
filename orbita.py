@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-from Constants import a, h, e, R_LLUNA, L_UNIT, G, M, V_UNIT, M_TERRA, M_LLUNA
+from Constants import a, h, e, R_LLUNA, L_UNIT, G, M, V_UNIT, M_TERRA, M_LLUNA, M_SOL
 
 def der_vx(x,y):
     dervx = -x/((x**2+y**2)**(3/2))
@@ -87,7 +87,7 @@ x_t4, y_t4, r4, s_3D4, t_h4 = rk4(x_0, y_0, v_x_0, v_y_0)
 x_t2, y_t2, r2, s_3D2, t_h2 = rk4(x_0, y_0, v_x_0, v_y_0)
 
 # ======================================================================
-# 2. SOLUCIÓ ANALÍTICA (Kepler)   
+# 2. SOLUCIÓ ANALÍTICA SENSE LLUNA (Kepler)   
 # ======================================================================
 #per resoldre analíticament sense lluna
 
@@ -139,12 +139,12 @@ v_y_0L=v_y_0+v_rel*np.cos(phi)
 
 
 #cndicions incials CM
+
 X0CM= (M_TERRA*x_0 + M_LLUNA*x_0L) / (M)
 Y0CM = (M_TERRA*y_0 + M_LLUNA*y_0L) / (M)
 
 VX0CM = (M_TERRA*v_x_0 + M_LLUNA*v_x_0L) / (M)
 VY0CM = (M_TERRA*v_y_0 + M_LLUNA*v_y_0L) / (M)
-
 
 x_CM, y_CM, rCM, s_3DCM, t_hCM = rk4(X0CM,Y0CM, VX0CM, VY0CM)
 
@@ -160,6 +160,35 @@ rely = d*np.sin(phi + w*t_s)
 # Terra
 x_TL = np.array(x_CM) - (M_LLUNA/M)*relx
 y_TL = np.array(y_CM) - (M_LLUNA/M)*rely
+
+# ======================================================================
+# 4. SOLUCIÓ ANALÍTICA AMB LLUNA (Kepler)   
+# ======================================================================
+#per resoldre analíticament AMB lluna
+
+mu= G*M_SOL #paràmetre gravitatori
+
+#CONDICIONS INICIALS
+r0=np.sqrt(X0CM**2+Y0CM**2)
+v02=VX0CM**2+VY0CM**2
+
+eps=v02/2-mu/r0 #energia específica
+L=X0CM*VY0CM-Y0CM*VX0CM #MOMENT ANGULAR ESPECÍFIC
+b=-mu/(2*eps) #semieix major, a ja ho fem servir abans per això poso b
+
+#vect excentricitat en coord cartesianes
+ex=VY0CM+L/mu-X0CM/r0
+ey=-VX0CM*L/mu-Y0CM/r0
+e=np.sqrt(ex**2+ey**2)
+
+omega=np.arctan2(ey,ex) #direcció del periheli respecte de l'eix x
+n=np.sqrt(mu/a**3)#moviment mitjà
+
+E0=np.arctan2((X0CM*VX0CM+Y0CM*VY0CM)/np.sqrt(e**2*mu*a),(1-r0/a)/e)
+
+
+#CM fa òrbita keppleriana (aproximació), tbe que la lluna orbita circularment i en un pla
+#mateixes condicions que abans
 
 # ======================================================================
 # GRÀFIQUES (només s'executen si corres orbita.py directament)
