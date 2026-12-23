@@ -82,8 +82,9 @@ v_y_0 = np.sqrt((1/a)*(1+e)/(1-e))
 y_0 = 0
 v_x_0 = 0
 
-x_t, y_t, r, s_3D, t_h = rk4(x_0, y_0, v_x_0, v_y_0)
+x_t4, y_t4, r4, s_3D4, t_h4 = rk4(x_0, y_0, v_x_0, v_y_0)
 
+x_t2, y_t2, r2, s_3D2, t_h2 = rk4(x_0, y_0, v_x_0, v_y_0)
 
 # ======================================================================
 # 2. SOLUCIÓ ANALÍTICA (Kepler)   
@@ -123,7 +124,7 @@ dies=t*365.256
 # 3. ÒRBITA TERRA-LLUNA (centre de masses)  
 # ======================================================================
 #Ho farem calculant l'òrbita del centre de masses i després trobant com es mouen la terra i la lluna respecte aquest
-#eq's a resoldre
+
 
 #Lluna = Terra + moviment relatiu, passat a les mateixes unitats
 phi = 0                                    # fase de la Lluna a t=0
@@ -166,12 +167,13 @@ y_TL = np.array(y_CM) - (M_LLUNA/M)*rely
 if __name__ == "__main__": # per tal de que no s'executi quan es fa importació del mòdul
     # --- 1. Terra-Sol ---
     plt.figure(figsize=(8, 4.5))
-    plt.plot(x_t, y_t)
+    plt.plot(x_t4, y_t4, label= "Òrbita Terra-Sol", color='pink')
+    plt.legend()
     plt.show()
 
     x_t2, y_t2, r2, s_3D2, t_h2 = rk2(x_0, y_0, v_x_0, v_y_0)
-    plt.plot(x_t, y_t, label="RK4")
-    plt.plot(x_t2, y_t2, "--", label="RK2")
+    plt.plot(x_t4, y_t4, label="RK4 sense lluna")
+    plt.plot(x_t2, y_t2, "--", label="RK2 sense lluna")
     plt.legend()
     plt.show()
 
@@ -185,7 +187,7 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     plt.show()
 
     # --- Comparació RK4 / RK2 / analítica 
-    x4, y4= np.array(x_t), np.array(y_t)
+    x4, y4= np.array(x_t4), np.array(y_t4)
     x2, y2= np.array(x_t2), np.array(y_t2)  
     
     assert len(x) == len (x4) == len(x2)
@@ -218,16 +220,19 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
 
     # --- 3. Terra-Lluna ---
     x_cm, y_cm = np.array(x_CM)/a, np.array(y_CM)/a
-    x_T, y_T = np.array(x_t)/a, np.array(y_t)/a
+    x_T, y_T = np.array(x_t4)/a, np.array(y_t4)/a
     r_cm = np.hypot(x_cm, y_cm)
     r_T = np.hypot(x_T, y_T)
     dies = t_hCM/24
 
     plt.figure(figsize=(8, 4.5))
-    plt.plot(x_CM, y_CM, label="CM Terra-Lluna")
+    plt.plot(x_cm, y_cm, label="CM Terra-Lluna", color='orange')
+    plt.legend()
+    plt.show()
 
     plt.figure(figsize=(8, 4.5))
-    plt.plot(x_TL, y_TL, label="Posició Terra")
+    plt.plot(x_TL, y_TL, label="Posició Terra", color='hotpink')
+    plt.legend()
     plt.show()
 
     K = 2000       # factor d'exageració del zig-zag
@@ -235,8 +240,9 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     y_exag = np.array(y_CM) - K*(M_LLUNA/M)*rely
 
     plt.figure(figsize=(8, 4.5))
-    plt.plot(x_CM, y_CM, label='Posició terra', color='pink')
+    plt.plot(x_CM, y_CM, label='Posició centre de masses', color='pink')
     plt.plot(x_exag, y_exag, label="Posició Terra zigzag")
+    plt.legend()
     plt.show()
 
 
