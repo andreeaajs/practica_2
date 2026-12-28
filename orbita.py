@@ -113,7 +113,7 @@ def kepler(M, e, eps=1e-14):  # equació de Kepler: E - e sin E = n t, M=nt
             break
     return E
 
-t=np.arange(0,1+h,h)
+t=t_h4/(365.256*24)
 E=kepler(n*t,e)
 theta=2*np.arctan2(np.sqrt(1+e)*np.sin(E/2), np.sqrt(1-e)*np.cos(E/2))
 x=r_kepler(theta)*np.cos(theta)
@@ -316,4 +316,37 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     plt.legend()
     plt.show()
 
-        
+    #errors
+    t_dies = t_hCM/24
+
+    # 1) Terra amb lluna: RK4 vs analítica (en UA, com els altres errors)
+    dist_err = np.hypot(x_TL - x_T_ana, y_TL - y_T_ana) / a
+
+    plt.figure(figsize=(8, 4.5))
+    plt.semilogy(t_dies, dist_err + 1e-17)
+    plt.xlabel("dies"); plt.ylabel("distància (UA)")
+    plt.title("Terra amb lluna: |RK4 − analítica|")
+    plt.show()
+
+
+    # 2) Terra amb lluna vs sense lluna, totes dues amb RK4 (en km)
+    dist_lluna = np.hypot(x_TL - np.array(x_t4), y_TL - np.array(y_t4)) * L_UNIT/1000
+
+    plt.figure(figsize=(8, 4.5))
+    plt.plot(t_dies, dist_lluna, color="hotpink")
+    plt.xlabel("dies"); plt.ylabel("distància (km)")
+    plt.title("Distància Terra amb lluna − sense lluna")
+    plt.show()
+
+    # Diferència de distància al Sol: Terra amb lluna − sense lluna (RK4)
+    t_dies = t_hCM/24
+    r_amb   = np.hypot(x_TL, y_TL)                        # Terra-Sol amb lluna
+    r_sense = np.hypot(np.array(x_t4), np.array(y_t4))    # Terra-Sol sense lluna
+    dr = (r_amb - r_sense) * L_UNIT/1000                  # en km
+
+    plt.figure(figsize=(8, 4.5))
+    plt.plot(t_dies, dr, color="purple")
+    plt.xlabel("dies"); plt.ylabel("r amb lluna − r sense lluna (km)")
+    plt.title("Diferència de la distància Terra-Sol")
+    plt.savefig("dif_distancia_sol.png", dpi=150)
+    plt.show()
