@@ -166,7 +166,7 @@ y_TL = np.array(y_CM) - (M_LLUNA/M)*rely
 # ======================================================================
 #per resoldre analíticament AMB lluna
 
-mu= G*M_SOL #paràmetre gravitatori
+mu= 1 #paràmetre gravitatori
 
 #CONDICIONS INICIALS
 r0=np.sqrt(X0CM**2+Y0CM**2)
@@ -177,16 +177,44 @@ L=X0CM*VY0CM-Y0CM*VX0CM #MOMENT ANGULAR ESPECÍFIC
 b=-mu/(2*eps) #semieix major, a ja ho fem servir abans per això poso b
 
 #vect excentricitat en coord cartesianes
-ex=VY0CM+L/mu-X0CM/r0
+ex=VY0CM*L/mu-X0CM/r0
 ey=-VX0CM*L/mu-Y0CM/r0
-e=np.sqrt(ex**2+ey**2)
+e_ana=np.sqrt(ex**2+ey**2)
+varpi=np.arctan2(ey,ex)
 
-omega=np.arctan2(ey,ex) #direcció del periheli respecte de l'eix x
-n=np.sqrt(mu/a**3)#moviment mitjà
+n=np.sqrt(mu/b**3)#moviment mitjà
+ #anomalia excèntrica
+E0=np.arctan2((X0CM*VX0CM+Y0CM*VY0CM)/np.sqrt(e_ana**2*mu*b),(1-r0/b)/e_ana)
 
-E0=np.arctan2((X0CM*VX0CM+Y0CM*VY0CM)/np.sqrt(e**2*mu*a),(1-r0/a)/e)
+#anomalia mitjana inicial
+M0=E0-e_ana*np.sin(E0)
 
+t=t_hCM*3600
 
+#anomalia mitjana
+mean=M0+n*t_hCM/(365.256*24)
+E = mean.copy()
+#resolem l'eq de keppler amb newton-raphson
+for i in range(50):
+    dE = (E - e_ana*np.sin(E) - mean)/(1 - e_ana*np.cos(E))
+    E = E - dE
+    if np.max(np.abs(dE)) < 1e-14:
+        break
+
+#coord del CM
+XCM_ana = b*(np.cos(E)-e_ana)*np.cos(varpi) \
+          - b*np.sqrt(1-e_ana**2)*np.sin(E)*np.sin(varpi)
+
+YCM_ana = b*(np.cos(E)-e_ana)*np.sin(varpi) \
+          + b*np.sqrt(1-e_ana**2)*np.sin(E)*np.cos(varpi)
+
+w = np.sqrt(G*M/R_LLUNA**3)
+#reconstrucció posició terra
+relx = d*np.cos(phi+w*t)
+rely = d*np.sin(phi+w*t)
+
+x_T_ana = XCM_ana - (M_LLUNA/M)*relx
+y_T_ana = YCM_ana - (M_LLUNA/M)*rely
 #CM fa òrbita keppleriana (aproximació), tbe que la lluna orbita circularment i en un pla
 #mateixes condicions que abans
 
@@ -195,6 +223,7 @@ E0=np.arctan2((X0CM*VX0CM+Y0CM*VY0CM)/np.sqrt(e**2*mu*a),(1-r0/a)/e)
 # ======================================================================
 if __name__ == "__main__": # per tal de que no s'executi quan es fa importació del mòdul
     # --- 1. Terra-Sol ---
+    
     plt.figure(figsize=(8, 4.5))
     plt.plot(x_t4, y_t4, label= "Òrbita Terra-Sol", color='pink')
     plt.legend()
@@ -274,7 +303,17 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     plt.legend()
     plt.show()
 
+  
+    # Terra-Lluna analítica
+    plt.figure(figsize=(10,8))
+    plt.plot(x_T_ana, y_T_ana, label="Terra: solució analítica amb lluna")
+    plt.scatter(0, 0, color="orange", s=100, label="Sol")
+    plt.xlabel("X (unitats de longitud)")
+    plt.ylabel("Y (unitats de longitud)")
+    plt.title("Òrbita analítica de la Terra tenint en compte la Lluna")
+    plt.axis("equal")
+    plt.grid()
+    plt.legend()
+    plt.show()
 
-
-
-    
+        
