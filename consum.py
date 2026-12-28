@@ -2,7 +2,7 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-from energia import E_horaria, E_diaria
+from energia import E_horaria_opt as E_horaria, E_diaria_opt as E_diaria
 
 dades = pd.read_csv("curva_carga_horaria.csv", sep=";", decimal=",", engine="python")
 temps_format_data = pd.to_datetime(dades["Fecha"], format="%d/%m/%Y")
@@ -17,11 +17,11 @@ dif_hora = int(round(hora_maxim_sol)-13)
 E_alineada = np.roll(E_horaria, -(dif_dies*24 + dif_hora))
 
 #revisar dades
-preu_panell = 500
+preu_panell = 120
 vida_panell = 25
 capacitat_bateria = 5
 potencia_maxima_bateria = 2.5
-preu_bateria = 100
+preu_bateria = 2000
 vida_bateria = 12
 preu_electricitat = 0.15
 preu_electricitat_venda = 0.06

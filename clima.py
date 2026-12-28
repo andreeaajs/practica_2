@@ -8,7 +8,6 @@ CLIMA=True # si volem tindre en compte el clima, posem a True, si no, posem a Fa
 
 T_MENSUAL=np.array([7.0, 8.0, 11.0, 13.0, 17.0, 21.0, 24.0, 24.0, 21.0, 17.0, 11.0, 8.0])  # [°C] temperatura mitjana treta de https://es.weatherspark.com/y/47247/Tiempo-promedio-en-Cerdanyola-del-Vall%C3%A8s-Espa%C3%B1a-durante-todo-el-a%C3%B1o
 CSI_MENSUAL_PLA = np.array([0.864, 0.842, 0.818, 0.793, 0.831, 0.865, 0.895, 0.860, 0.823, 0.791, 0.812, 0.844]) # clear sky index per a la placa plana amb les dades extretes de https://re.jrc.ec.europa.eu/pvg_tools/en/ i feta la mitjanamensual amb les dades de Cerdanyola del Vallès
-# estaria bé ferho també per l'angle ideal
 
 AMPLITUD_T=6.3 # variació de la temperatura al llarg del dia, treta de https://re.jrc.ec.europa.eu/pvg_tools/en/ calculada la mitjana sobre cada mes
 HORA_T_MAX=13.1 # hora del dia en que es dona la temperatura màxima, treta de https://re.jrc.ec.europa.eu/pvg_tools/en/ calculada la mitjana sobre cada mes
@@ -61,7 +60,7 @@ tau_difusa = 0.271 - 0.294 * tau_feix
 # Temperatura ambient mensual amb variació diària
 T_amb = (
     T_MENSUAL[mes]
-    + AMPLITUD_T * np.sin(
+    + AMPLITUD_T * np.cos(
         2 * np.pi * (hora_sol - HORA_T_MAX) / 24
     )
 )

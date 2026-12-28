@@ -29,8 +29,7 @@ def r_t(t):
 T0 = 10 # FICAR LA HORA A LA QUE LA TERRA PASSA PEL PERIHELI 
 
 # dades de l'òrbita (orbita.py)
-from orbita import x_t, y_t, s_3D, t_h
-
+from orbita import x_t4 as x_t, y_t4 as y_t, s_3D4 as s_3D, t_h4 as t_h
 
 # definim el vector de posició del sol respecte a la terra en unitats reduides
 x_t, y_t = np.array(x_t), np.array(y_t)    
