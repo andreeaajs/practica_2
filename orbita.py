@@ -19,11 +19,11 @@ def rk4(x0, y0, vx0, vy0):
     y_t=[y0]
     t_t = [0]
 
-    t = 0 
+    
 
     #[fx,fy,fvx,fvy]
-    while t < 1:
-        t = t + h
+    for i in range(1,int(round(1/h)+1)):#canvio while per for per fixar a 8766 h i no passar-nos l'anys
+        t = i*h
         K1 = [r[2], r[3], der_vx(r[0],r[1]), der_vy(r[0],r[1])]
         K2 = [(r[2] + (h/2)*K1[2]),(r[3] + (h/2)*K1[3]), der_vx(r[0] + (h/2)*K1[0], r[1] + (h/2)*K1[1]), der_vy(r[0] + (h/2)*K1[0], r[1] + (h/2)*K1[1])]
         K3 = [(r[2] + (h/2)*K2[2]),(r[3] + (h/2)*K2[3]), der_vx(r[0] + (h/2)*K2[0], r[1] + (h/2)*K2[1]), der_vy(r[0] + (h/2)*K2[0], r[1] + (h/2)*K2[1])]
@@ -51,11 +51,11 @@ def rk2(X0, Y0, VX0, VY0):
     y_t=[Y0]
     t_t = [0]
 
-    t = 0 
+   
 
     #[fx,fy,fvx,fvy]
-    while t < 1:
-        t = t + h
+    for i in range(1,int(round(1/h)+1)):#canvio while per for per fixar a 8766 h i no passar-nos l'anys
+        t = i*h
         K1 = [r[2], r[3], der_vx(r[0],r[1]), der_vy(r[0],r[1])]
         K2 = [(r[2] + (h/2)*K1[2]), (r[3] + (h/2)*K1[3]), (der_vx(r[0] + (h/2)*K1[0], r[1] + (h/2)*K1[1])), (der_vy(r[0] + (h/2)*K1[0], r[1] + (h/2)*K1[1]))]
         r = [r[i] + h*K2[i] for i in range(4)]
@@ -84,7 +84,7 @@ v_x_0 = 0
 
 x_t4, y_t4, r4, s_3D4, t_h4 = rk4(x_0, y_0, v_x_0, v_y_0)
 
-x_t2, y_t2, r2, s_3D2, t_h2 = rk4(x_0, y_0, v_x_0, v_y_0)
+x_t2, y_t2, r2, s_3D2, t_h2 = rk2(x_0, y_0, v_x_0, v_y_0)
 
 # ======================================================================
 # 2. SOLUCIÓ ANALÍTICA SENSE LLUNA (Kepler)   
@@ -104,10 +104,10 @@ def r_kepler(theta):
 n=np.sqrt(GM/a**3)
 
 
-def kepler(M, e, eps=1e-14):  # equació de Kepler: E - e sin E = n t, M=nt
-    E = M.copy()
+def kepler(M_an, e, eps=1e-14):  # equació de Kepler: E - e sin E = n t, M=nt
+    E = M_an.copy()
     for _ in range(50):       # Newton-Rapson
-        dE = (E - e*np.sin(E) - M)/(1 - e*np.cos(E))
+        dE = (E - e*np.sin(E) - M_an)/(1 - e*np.cos(E))
         E = E - dE
         if np.max(np.abs(dE)) < eps:
             break
@@ -139,23 +139,29 @@ v_y_0L=v_y_0+v_rel*np.cos(phi)
 
 
 #cndicions incials CM
-
+'''
 X0CM= (M_TERRA*x_0 + M_LLUNA*x_0L) / (M)
 Y0CM = (M_TERRA*y_0 + M_LLUNA*y_0L) / (M)
 
 VX0CM = (M_TERRA*v_x_0 + M_LLUNA*v_x_0L) / (M)
 VY0CM = (M_TERRA*v_y_0 + M_LLUNA*v_y_0L) / (M)
+'''
 
+X0CM= x_0
+Y0CM = y_0
+
+VX0CM = v_x_0
+VY0CM = v_y_0
 x_CM, y_CM, rCM, s_3DCM, t_hCM = rk4(X0CM,Y0CM, VX0CM, VY0CM)
 
 #ara volem la posició de la terra
 
 t_s = t_hCM*3600                          # temps en segons
-w = np.sqrt(G*M/R_LLUNA**3)             # velocitat angular Terra-Lluna (rad/s)
+w_lluna = np.sqrt(G*M/R_LLUNA**3)             # velocitat angular Terra-Lluna (rad/s)
 
 # vector relatiu Lluna - Terra, en les unitats del CM
-relx = d*np.cos(phi + w*t_s)
-rely = d*np.sin(phi + w*t_s)
+relx = d*np.cos(phi + w_lluna*t_s)
+rely = d*np.sin(phi + w_lluna*t_s)
 
 # Terra
 x_TL = np.array(x_CM) - (M_LLUNA/M)*relx
@@ -229,7 +235,6 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     plt.legend()
     plt.show()
 
-    x_t2, y_t2, r2, s_3D2, t_h2 = rk2(x_0, y_0, v_x_0, v_y_0)
     plt.plot(x_t4, y_t4, label="RK4 sense lluna")
     plt.plot(x_t2, y_t2, "--", label="RK2 sense lluna")
     plt.legend()
@@ -278,9 +283,6 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
 
     # --- 3. Terra-Lluna ---
     x_cm, y_cm = np.array(x_CM)/a, np.array(y_CM)/a
-    x_T, y_T = np.array(x_t4)/a, np.array(y_t4)/a
-    r_cm = np.hypot(x_cm, y_cm)
-    r_T = np.hypot(x_T, y_T)
     dies = t_hCM/24
 
     plt.figure(figsize=(8, 4.5))
@@ -317,13 +319,13 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     plt.show()
 
     #errors
-    t_dies = t_hCM/24
+    
 
     # 1) Terra amb lluna: RK4 vs analítica (en UA, com els altres errors)
     dist_err = np.hypot(x_TL - x_T_ana, y_TL - y_T_ana) / a
 
     plt.figure(figsize=(8, 4.5))
-    plt.semilogy(t_dies, dist_err + 1e-17)
+    plt.semilogy(dies, dist_err + 1e-17)
     plt.xlabel("dies"); plt.ylabel("distància (UA)")
     plt.title("Terra amb lluna: |RK4 − analítica|")
     plt.show()
@@ -333,20 +335,19 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     dist_lluna = np.hypot(x_TL - np.array(x_t4), y_TL - np.array(y_t4)) * L_UNIT/1000
 
     plt.figure(figsize=(8, 4.5))
-    plt.plot(t_dies, dist_lluna, color="hotpink")
+    plt.plot(dies, dist_lluna, color="hotpink")
     plt.xlabel("dies"); plt.ylabel("distància (km)")
     plt.title("Distància Terra amb lluna − sense lluna")
     plt.show()
 
     # Diferència de distància al Sol: Terra amb lluna − sense lluna (RK4)
-    t_dies = t_hCM/24
+   
     r_amb   = np.hypot(x_TL, y_TL)                        # Terra-Sol amb lluna
     r_sense = np.hypot(np.array(x_t4), np.array(y_t4))    # Terra-Sol sense lluna
     dr = (r_amb - r_sense) * L_UNIT/1000                  # en km
 
     plt.figure(figsize=(8, 4.5))
-    plt.plot(t_dies, dr, color="purple")
+    plt.plot(dies, dr, color="purple")
     plt.xlabel("dies"); plt.ylabel("r amb lluna − r sense lluna (km)")
     plt.title("Diferència de la distància Terra-Sol")
-    plt.savefig("dif_distancia_sol.png", dpi=150)
     plt.show()
