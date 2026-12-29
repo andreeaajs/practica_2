@@ -131,21 +131,6 @@ phi = 0                                    # fase de la Lluna a t=0
 d     = R_LLUNA / L_UNIT                   # posició relativa
 v_rel = np.sqrt(G*M/R_LLUNA) / V_UNIT      # velocitat orbital relativa (perpendicular)
 
-# Condicions inicials Lluna 
-x_0L=x_0+d*np.cos(phi)
-y_0L=y_0+d*np.sin(phi)
-v_x_0L= v_x_0-v_rel*np.sin(phi)
-v_y_0L=v_y_0+v_rel*np.cos(phi)
-
-
-#cndicions incials CM
-'''
-X0CM= (M_TERRA*x_0 + M_LLUNA*x_0L) / (M)
-Y0CM = (M_TERRA*y_0 + M_LLUNA*y_0L) / (M)
-
-VX0CM = (M_TERRA*v_x_0 + M_LLUNA*v_x_0L) / (M)
-VY0CM = (M_TERRA*v_y_0 + M_LLUNA*v_y_0L) / (M)
-'''
 
 X0CM= x_0
 Y0CM = y_0
@@ -229,25 +214,6 @@ y_T_ana = YCM_ana - (M_LLUNA/M)*rely
 # ======================================================================
 if __name__ == "__main__": # per tal de que no s'executi quan es fa importació del mòdul
     # --- 1. Terra-Sol ---
-    
-    plt.figure(figsize=(8, 4.5))
-    plt.plot(x_t4, y_t4, label= "Òrbita Terra-Sol", color='pink')
-    plt.legend()
-    plt.show()
-
-    plt.plot(x_t4, y_t4, label="RK4 sense lluna")
-    plt.plot(x_t2, y_t2, "--", label="RK2 sense lluna")
-    plt.legend()
-    plt.show()
-
-    # --- 2. Solució analítica 
-    plt.figure(figsize=(8, 4.5))
-    plt.plot(x, y, label="Solució analítica")
-    plt.plot(0, 0, "o", color="gold", ms=9, label="Sol")
-    plt.xlabel("x (unitats GM=1)"); plt.ylabel("y (unitats GM=1)")
-    plt.title("Òrbita de la Terra (eixos amb escala diferent)")
-    plt.legend(loc="center", fontsize=8)
-    plt.show()
 
     # --- Comparació RK4 / RK2 / analítica 
     x4, y4= np.array(x_t4), np.array(y_t4)
@@ -262,13 +228,14 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
 
     # 1) òrbites, eixos NO iguals (figsize 8x4.5)
     plt.figure(figsize=(8, 4.5))
+    plt.axis("equal")
     plt.plot(x/a, y/a, "k", lw=4, alpha=.25, label="Analítica")
     plt.plot(x4/a, y4/a, label="RK4")
     plt.plot(x2/a, y2/a, "--", label="RK2")
     plt.plot(0, 0, "o", color="gold", ms=9, label="Sol")
     plt.xlabel("x (UA)"); plt.ylabel("y (UA)")
     plt.legend(loc="center", fontsize=8)
-    plt.title("Òrbita de la Terra (eixos amb escala diferent)")
+    plt.title("Òrbita de la Terra sense lluna")
     plt.show()
 
 
@@ -277,34 +244,24 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     plt.semilogy(dies, err4 + 1e-17, label="RK4")
     plt.semilogy(dies, err2 + 1e-17, label="RK2")
     plt.xlabel("dies"); plt.ylabel("|posició numèrica − analítica| (UA)")
-    plt.title("Error dels mètodes numèrics")
+    plt.title("Error dels mètodes numèrics sense lluna")
     plt.legend()
     plt.show()
 
     # --- 3. Terra-Lluna ---
     x_cm, y_cm = np.array(x_CM)/a, np.array(y_CM)/a
     dies = t_hCM/24
-
-    plt.figure(figsize=(8, 4.5))
-    plt.plot(x_cm, y_cm, label="CM Terra-Lluna", color='orange')
-    plt.legend()
-    plt.show()
-
-    plt.figure(figsize=(8, 4.5))
-    plt.plot(x_TL, y_TL, label="Posició Terra", color='hotpink')
-    plt.legend()
-    plt.show()
-
     K = 2000       # factor d'exageració del zig-zag
-    x_exag = np.array(x_CM) - K*(M_LLUNA/M)*relx
-    y_exag = np.array(y_CM) - K*(M_LLUNA/M)*rely
-
+    x_exag = (np.array(x_CM) - K*(M_LLUNA/M)*relx)/a
+    y_exag = (np.array(y_CM) - K*(M_LLUNA/M)*rely)/a
+    
     plt.figure(figsize=(8, 4.5))
-    plt.plot(x_CM, y_CM, label='Posició centre de masses', color='pink')
-    plt.plot(x_exag, y_exag, label="Posició Terra zigzag")
+    plt.axis("equal")
+    plt.plot(x_cm, y_cm, label="CM Terra-Lluna", color='orange', lw=5 )
+    plt.plot(x_TL/a, y_TL/a,"--", label="Posició Terra", color='hotpink', lw=3)
+    plt.plot(x_exag, y_exag, label="Posició Terra zigzag ampliat")
     plt.legend()
     plt.show()
-
   
     # Terra-Lluna analítica
     plt.figure(figsize=(10,8))
@@ -324,6 +281,13 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     # 1) Terra amb lluna: RK4 vs analítica (en UA, com els altres errors)
     dist_err = np.hypot(x_TL - x_T_ana, y_TL - y_T_ana) / a
 
+    plt.figure(figsize=(8,4.5))
+    plt.axis("equal")
+    plt.plot(x4/a, y4/a, label="sense lluna", color='purple',  lw=5, alpha=0.35)
+    plt.plot(x_TL/a, y_TL/a, "--", label="amb lluna", color='red', lw=1.5)
+    plt.legend()
+    plt.show()
+ 
     plt.figure(figsize=(8, 4.5))
     plt.semilogy(dies, dist_err + 1e-17)
     plt.xlabel("dies"); plt.ylabel("distància (UA)")
