@@ -157,55 +157,15 @@ y_TL = np.array(y_CM) - (M_LLUNA/M)*rely
 # ======================================================================
 #per resoldre analíticament AMB lluna
 
-mu= 1 #paràmetre gravitatori
+# 4. SOLUCIÓ ANALÍTICA AMB LLUNA
+# El CM segueix la solució sense Lluna (x, y): només cal corregir la posició de la Terra
+w = np.sqrt(G*M/R_LLUNA**3)          # rad/s
+t = t_hCM*3600                       # segons
+relx = d*np.cos(phi + w*t)
+rely = d*np.sin(phi + w*t)
 
-#CONDICIONS INICIALS
-r0=np.sqrt(X0CM**2+Y0CM**2)
-v02=VX0CM**2+VY0CM**2
-
-eps=v02/2-mu/r0 #energia específica
-L=X0CM*VY0CM-Y0CM*VX0CM #MOMENT ANGULAR ESPECÍFIC
-b=-mu/(2*eps) #semieix major, a ja ho fem servir abans per això poso b
-
-#vect excentricitat en coord cartesianes
-ex=VY0CM*L/mu-X0CM/r0
-ey=-VX0CM*L/mu-Y0CM/r0
-e_ana=np.sqrt(ex**2+ey**2)
-varpi=np.arctan2(ey,ex)
-
-n=np.sqrt(mu/b**3)#moviment mitjà
- #anomalia excèntrica
-E0=np.arctan2((X0CM*VX0CM+Y0CM*VY0CM)/np.sqrt(e_ana**2*mu*b),(1-r0/b)/e_ana)
-
-#anomalia mitjana inicial
-M0=E0-e_ana*np.sin(E0)
-
-t=t_hCM*3600
-
-#anomalia mitjana
-mean=M0+n*t_hCM/(365.256*24)
-E = mean.copy()
-#resolem l'eq de keppler amb newton-raphson
-for i in range(50):
-    dE = (E - e_ana*np.sin(E) - mean)/(1 - e_ana*np.cos(E))
-    E = E - dE
-    if np.max(np.abs(dE)) < 1e-14:
-        break
-
-#coord del CM
-XCM_ana = b*(np.cos(E)-e_ana)*np.cos(varpi) \
-          - b*np.sqrt(1-e_ana**2)*np.sin(E)*np.sin(varpi)
-
-YCM_ana = b*(np.cos(E)-e_ana)*np.sin(varpi) \
-          + b*np.sqrt(1-e_ana**2)*np.sin(E)*np.cos(varpi)
-
-w = np.sqrt(G*M/R_LLUNA**3)
-#reconstrucció posició terra
-relx = d*np.cos(phi+w*t)
-rely = d*np.sin(phi+w*t)
-
-x_T_ana = XCM_ana - (M_LLUNA/M)*relx
-y_T_ana = YCM_ana - (M_LLUNA/M)*rely
+x_T_ana = x - (M_LLUNA/M)*relx
+y_T_ana = y - (M_LLUNA/M)*rely
 #CM fa òrbita keppleriana (aproximació), tbe que la lluna orbita circularment i en un pla
 #mateixes condicions que abans
 
@@ -278,7 +238,7 @@ if __name__ == "__main__": # per tal de que no s'executi quan es fa importació 
     #errors
     
 
-    # 1) Terra amb lluna: RK4 vs analítica (en UA, com els altres errors)
+    # 1) Terra amb lluna: RK4 vs RK4 sense lluna
     dist_err = np.hypot(x_TL - x_T_ana, y_TL - y_T_ana) / a
 
     plt.figure(figsize=(8,4.5))
