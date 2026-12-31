@@ -21,8 +21,6 @@ azimut_deg = np.degrees(azimut) % 360
 # imposem la condició per tal que el sol sigui visible
 sol_visible = altura_deg > altura_horitzo(azimut_deg)
 
-# definim la fracció de cel visible des d'una superfície horitz per tindrela en compte en la llum difusa
-SVF = np.mean(np.cos(np.radians(np.maximum(H_HORITZ, 0.0)))**2)
 
 
 
@@ -42,10 +40,29 @@ def altura_edifici(az):
     h = np.degrees(np.arctan(h_e * np.cos(np.radians(delta)) / d_e)) # altura angular de la part de dalt de l'edifici
     return np.where(davant, h, 0.0) # torna h on hi ha edifici i 0 on no
 
+# ARBRE
+d_a=20.0    # distancia de la placa a l'arbre horitzontal
+h_a= 5.0      # altura de l'arbre respecte la placa
+az_a= 180 # azimutal en el que mirem l'arbre
+r_a=2.5 # radi de l'arbre
 
-def altura_total(az):        # horitzó + edifici
-    return np.maximum(altura_horitzo(az), altura_edifici(az))
+def altura_arbre(az):
+    delta = np.radians((az - az_a + 180) % 360 - 180)
+    s = d_a * np.sin(delta)     # separació lateral respecte del tronc [m]
+    davant = (np.abs(s) <= r_a) & (np.cos(delta) > 0)
+    # capçada arrodonida: més alta al centre que als costats
+    z = h_a - r_a + np.sqrt(np.maximum(r_a**2 - s**2, 0.0))
+    h = np.degrees(np.arctan(z / d_a)) # altura angular de la part de dalt de l'arbre
+    return np.where(davant, h, 0.0)
 
+
+
+def altura_total(az):        # horitzó + edifici + arbre
+    return np.maximum(np.maximum(altura_horitzo(az), altura_edifici(az)), altura_arbre(az))
+
+# definim la fracció de cel visible des d'una superfície horitz per tindrela en compte en la llum difusa
+AZ = np.linspace(0, 360, 2880, endpoint=False)
+SVF = np.mean(np.cos(np.radians(altura_total(AZ)))**2)
 
 
 
