@@ -39,7 +39,7 @@ alpha = np.arctan2(s_I[1], s_I[0]) # angle del Sol al voltant de l'eix de la Ter
 ah = w*(t_h + T0 - 12) # angle horari del sol (val zero al mig dia)
 
 # ara hem de fer rotar aquest sistema amb la terra, llavors definim l'angle del meridià de l'observador
-psi = alpha[0] + ah + (2 * np.pi / (365.256 * 24)) * t_h # s'ha afegit la correcció sidaria
+psi = alpha[0] + ah 
 
 # ara hem de definir la base de coordenades des de l'observador, mitjançant el vector zenital 
 

@@ -5,7 +5,7 @@ from clima import T_REF, CSI_h, T_amb, NOCT, COEF_T, tau_feix, tau_difusa, ALBED
 from orbita import a 
 from posició_sol import x_t, y_t, t_h, s_zenit, u_Z, s_I, s_nord, s_est, R_T
 from Constants import UA, R_T_real,A, P_s, P_teo
-
+from ombres import sol_visible, SVF
 
 
 # calculem la distancia del sol a la terra i a la placa en metres
@@ -29,8 +29,8 @@ F=P_s/(4*np.pi*d_obs**2)
 
 def potencia(cos_inc, cos_beta):
     mu=np.maximum(s_zenit, 0.0) # altura del sol posada a 0 de nit
-    directa=F*tau_feix*np.where(s_zenit>0,np.maximum(cos_inc,0.0),0.0) # llum directa respecte l'angle de la placa ( val 0 de nit o si queda darrere la placa )
-    difusa=F*tau_difusa*mu*(1+cos_beta)/2
+    directa=F*tau_feix*np.where(sol_visible,np.maximum(cos_inc,0.0),0.0)    # llum directa (val 0 de nit, amb el Sol tapat per l'horitzó o darrere la placa)
+    difusa=F*tau_difusa*mu*(1+cos_beta)/2*SVF    
     reflectida=F*(tau_feix+tau_difusa)*mu*ALBEDO*(1-cos_beta)/2
     G=CSI_h*(directa+difusa+reflectida) # les 3 llums amb el factor dels nuvols
     T_cel=T_amb+(NOCT-20)/800*G # temperatura de la cèl·lula 
