@@ -3,6 +3,30 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 from energia import E_horaria_opt as E_horaria, E_diaria_opt as E_diaria
+from math import ceil
+from energia import E_horaria_mobil
+from energia import Camp
+from ombres import POSICIONS, N_PLAQUES, vectors
+
+
+# DADES TÈCNIQUES DELS PANELS I BATERIES
+
+preu_panell = 120
+vida_panell = 25
+capacitat_bateria = 5
+potencia_maxima_bateria = 2.5
+preu_bateria = 2000
+vida_bateria = 12
+preu_electricitat = 0.15
+preu_electricitat_venda = 0.06
+
+preu_tracker = 800            
+vida_tracker = 20         
+manteniment_tracker = 20      # €/any 
+panells_per_tracker = 1       
+
+
+
 
 dades = pd.read_csv("curva_carga_horaria.csv", sep=";", decimal=",", engine="python")
 temps_format_data = pd.to_datetime(dades["Fecha"], format="%d/%m/%Y")
@@ -16,15 +40,6 @@ dif_hora = int(round(hora_maxim_sol)-13)
 
 E_alineada = np.roll(E_horaria, -(dif_dies*24 + dif_hora))
 
-#revisar dades
-preu_panell = 120
-vida_panell = 25
-capacitat_bateria = 5
-potencia_maxima_bateria = 2.5
-preu_bateria = 2000
-vida_bateria = 12
-preu_electricitat = 0.15
-preu_electricitat_venda = 0.06
 
 def cost_anual(N_panells, N_bateries, E_alineada, consum):
     capacitat = N_bateries * capacitat_bateria
@@ -128,14 +143,7 @@ plt.plot(dies, (N_2-1)*E_diaria_alineada)
 plt.show()
 
 
-from math import ceil
-from energia import E_horaria_mobil
 
-# --- paràmetres del seguidor (REVISAR, són orientatius) ---
-preu_tracker = 800            # € per seguidor
-vida_tracker = 20             # anys
-manteniment_tracker = 20      # €/any per seguidor
-panells_per_tracker = 1       # plaques que mou cada seguidor
 
 E_alineada_mobil = np.roll(E_horaria_mobil, -(dif_dies*24 + dif_hora))
 
@@ -162,3 +170,30 @@ estalvi_brut = cost[i, j] - c_ms                     # €/any que "regala" el m
 N_t = ceil(N_panells[i3] / panells_per_tracker)
 preu_max = (estalvi_brut / N_t - manteniment_tracker) * vida_tracker
 print(f"Preu màxim rendible per seguidor: {preu_max:.0f} €")
+
+
+
+
+
+
+# DIVERSES PLAQUES
+
+N_BAT_PLAQUES = 0
+BETAS = np.arange(0, 61, 10)
+GAMMAS = np.arange(90, 271, 15)    # 90 = est, 180 = sud, 270 = oest
+CANDIDATS = [(0, 180)] + [(int(b), int(g)) for b in BETAS[1:] for g in GAMMAS]
+
+def alinea(E):
+    return np.roll(E, -(dif_dies*24 + dif_hora)) # alineem amb el calendari del consum
+
+def cost_camp(camp):
+    E_mitjana = alinea(camp.E.sum(axis=0))/N_PLAQUES     # cost_anual multiplica per N
+    return cost_anual(N_PLAQUES, N_BAT_PLAQUES, E_mitjana, consum)
+
+# funcions a maximitzar 
+OBJECTIUS = {"energia": lambda camp: camp.E.sum(), "cost": lambda camp: -cost_camp(camp)}
+
+# 
+
+
+# A) TOTES AMB LA MATEIXA ORIENTACIÓ (ÒPTIMA)

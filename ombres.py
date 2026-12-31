@@ -18,8 +18,6 @@ def altura_horitzo(az):
 altura_deg = np.degrees(altura)
 azimut_deg = np.degrees(azimut) % 360
 
-# imposem la condició per tal que el sol sigui visible
-sol_visible = altura_deg > altura_horitzo(azimut_deg)
 
 
 
@@ -65,6 +63,8 @@ AZ = np.linspace(0, 360, 2880, endpoint=False)
 SVF = np.mean(np.cos(np.radians(altura_total(AZ)))**2)
 
 
+# imposem la condició per tal que el sol sigui visible
+sol_visible = altura_deg > altura_total(azimut_deg)
 
 
 # EL GRAFIC NO REPRESENTA UNA FAÇANA CORBA, PERO PEL TIPUS DE GRAFIC ES VEU AIXÍ.
