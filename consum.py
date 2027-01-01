@@ -1,44 +1,57 @@
-# PART 1: COST ANUAL DE PANELLS + BATERIES  
+
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-from energia import E_horaria_opt as E_horaria, E_diaria_opt as E_diaria
+from energia import E_horaria_opt as E_horaria, E_diaria_opt as E_diaria, E_horaria_mobil,E_horaria_opt, F, SVF, s_zenit, s_nord, s_est, sol_visible, n_dies, tau_feix, tau_difusa, CSI_h, T_amb, NOCT, COEF_T, T_REF, ALBEDO
 from math import ceil
-from energia import E_horaria_mobil
-from energia import Camp
-from ombres import POSICIONS, N_PLAQUES, vectors
+from functools import lru_cache
 
 
-# DADES TÈCNIQUES DELS PANELS I BATERIES
+# PARÀMETRES 
 
-preu_panell = 120
-vida_panell = 25
-capacitat_bateria = 5
-potencia_maxima_bateria = 2.5
-preu_bateria = 2000
-vida_bateria = 12
-preu_electricitat = 0.15
-preu_electricitat_venda = 0.06
+preu_panell, vida_panell = 120, 25
+capacitat_bateria, potencia_maxima_bateria, preu_bateria, vida_bateria = 5, 2.5, 2000, 12
+preu_electricitat, preu_electricitat_venda = 0.15, 0.06
 
-preu_tracker = 800            
-vida_tracker = 20         
-manteniment_tracker = 20      # €/any 
-panells_per_tracker = 1       
+preu_tracker, vida_tracker, manteniment_tracker, panells_per_tracker = 800, 20, 20, 1
+
+N_PANELLS = np.arange(20)
+N_BATERIES = np.arange(20)
+
+FONS, L, NF, PF = 7.0, 1.0, 5, 5        # fons, costat inclinat, fileres, plaques/filera
+N, PAS = NF*PF, (FONS - L)/(NF - 1)
+
+BETES, GAMMES = range(0, 51, 5), range(90, 271, 15)
+CONFS = [(b, g) for b in range(0, 51, 3) for g in range(90, 271, 6)]
 
 
+
+
+
+
+# DADES I ALINEACIÓ TEMPORAL AMB EL FITXER
 
 
 dades = pd.read_csv("curva_carga_horaria.csv", sep=";", decimal=",", engine="python")
-temps_format_data = pd.to_datetime(dades["Fecha"], format="%d/%m/%Y")
+dates = pd.to_datetime(dades["Fecha"], format="%d/%m/%Y")
 consum = dades["AE_kWh"].to_numpy()   
+mes = pd.factorize(dates.dt.to_period("M"))[0]
 
-dia_periheli = pd.Timestamp(year = 2024, month = 1, day = 4)
-dif_dies = (temps_format_data.iloc[0]- dia_periheli).days
+# les series d'energia comencen al periheli (4 de gener)
 
-hora_maxim_sol = np.median(np.argmax(E_horaria.reshape(-1, 24), axis = 1))
-dif_hora = int(round(hora_maxim_sol)-13)
+periheli = pd.Timestamp(year=dates.iloc[0].year, month=1, day=4)
+DIF_DIES = (dates.iloc[0] - periheli).days
+# Desplaçament perquè el màxim solar caigui a l'índex horari 13
+DIF_HORA = int(round(np.median(E_horaria_opt.reshape(-1, 24).argmax(axis=1)))) - 13
+E_alineada = np.roll(E_horaria, -(DIF_DIES*24 + DIF_HORA))
 
-E_alineada = np.roll(E_horaria, -(dif_dies*24 + dif_hora))
+MU = np.maximum(s_zenit, 0)
+
+
+
+
+
+# SIMULACIÓ DE BATERIES I COSTOS
 
 
 def cost_anual(N_panells, N_bateries, E_alineada, consum):
@@ -79,37 +92,14 @@ ax.set_ylabel("N panells")
 ax.set_zlabel("Cost anual (€)")
 plt.show()
 
-# ======================================================================
-# CONSUM DIARI: nombre de panells necessaris 
-# ======================================================================
-dades = pd.read_csv(
-    "curva_carga_horaria.csv",
-    sep=";",
-    decimal=",",
-    skipfooter=1,
-    engine="python"
-)
-
-'''
-matriu_dades = dades.to_numpy()
-consum_horari = matriu_dades.T[3]
-dies = np.linspace(0,len(consum_horari), 8759)
-
-# plt.plot(dies, P_gen)
-plt.plot(dies, consum_horari)
-plt.show()
-'''
 
 
-dades["Fecha"] = pd.to_datetime(
-    dades["Fecha"],
-    format="%d/%m/%Y"
-)
+dades["Fecha"] = pd.to_datetime(dades["Fecha"],format="%d/%m/%Y")
 consum_diari = dades.groupby("Fecha")["AE_kWh"].sum()
 
 dies = consum_diari.index
 E_diaria_consum = consum_diari.to_numpy()
-
+    
 periheli = pd.Timestamp(year=dies[0].year, month=1, day=4)   # periheli de l'any de les dades
 shift = (dies[0] - periheli).days
 E_diaria_alineada = np.roll(E_diaria, -shift)
@@ -145,7 +135,7 @@ plt.show()
 
 
 
-E_alineada_mobil = np.roll(E_horaria_mobil, -(dif_dies*24 + dif_hora))
+E_alineada_mobil = np.roll(E_horaria_mobil, -(DIF_DIES*24 + DIF_HORA))
 
 def cost_anual_mobil(N_p, N_b, E_al_mobil, consum):
     cost_base = cost_anual(N_p, N_b, E_al_mobil, consum)   # reutilitza la teva funció
@@ -173,27 +163,119 @@ print(f"Preu màxim rendible per seguidor: {preu_max:.0f} €")
 
 
 
+# considerem un terrat de 70 m^2, omplint el terrat de plaques optimitzem l'angle si totes han de tindre el mateix
+
+# limitació (podriem considerar lo que ocupen les plaques segons la seva inclinacio pero no ho fem)
+# considerem plaques de 2m^2 separades 1,5m per manteniment
 
 
+LIMIT_COMPENSACIO = False
+mu = np.maximum(s_zenit, 0)
+mes = pd.factorize(dates.dt.to_period("M"))[0]
 
-# DIVERSES PLAQUES
+@lru_cache(maxsize=4000)
 
-N_BAT_PLAQUES = 0
-BETAS = np.arange(0, 61, 10)
-GAMMAS = np.arange(90, 271, 15)    # 90 = est, 180 = sud, 270 = oest
-CANDIDATS = [(0, 180)] + [(int(b), int(g)) for b in BETAS[1:] for g in GAMMAS]
+# producció horaria d'una placa
+def placa(beta, gamma, davant=None):
+    b, g = np.radians(beta), np.radians(gamma)      #conversio a radians
+    s_h = np.sin(g)*s_est + np.cos(g)*s_nord
+    cos_inc = np.sin(b)*s_h + np.cos(b)*s_zenit
+    directa = F*tau_feix*np.where(sol_visible, np.maximum(cos_inc, 0), 0)
+    vf_cel, vf_terra = (1 + np.cos(b))/2, (1 - np.cos(b))/2 # quina part del que veu es cel i quina part es terra
+    if davant is not None:              # si no es la primera filera, cal calcular l'ombra de la filera del davant
+        x, h_f = PAS - L*np.cos(np.radians(davant)), L*np.sin(np.radians(davant))
+        a, h = L*np.cos(b), L*np.sin(b)
+        D = np.where(cos_inc > 1e-6, cos_inc, 1)
+        ombra = np.clip((h_f*s_h - mu*x)/(L*D), 0, 1)
+        directa = directa*(1 - np.where((cos_inc > 1e-6) & (mu > 0), ombra, 0))
+        vf_cel = (L + np.hypot(x + a, h_f - h) - np.hypot(x, h_f))/(2*L)
+        vf_terra = (L + PAS - np.hypot(PAS + a, h))/(2*L)
+    G = CSI_h*(directa + F*mu*(tau_difusa*vf_cel*SVF + (tau_feix + tau_difusa)*ALBEDO*vf_terra))
+    P = np.maximum(G/1000*400*(1 + COEF_T*(T_amb + (NOCT - 20)/800*G - T_REF)), 0)/1000
+    return np.roll(P[:n_dies*24], -(DIF_DIES*24 + DIF_HORA))
 
-def alinea(E):
-    return np.roll(E, -(dif_dies*24 + dif_hora)) # alineem amb el calendari del consum
+# definim una funció per quan considerem el cas en que totes les plaques tenen la mateixa inclinació i orientació
+def igual(b, g):
+    return PF*(placa(b, g) + (NF - 1)*placa(b, g, b))
 
-def cost_camp(camp):
-    E_mitjana = alinea(camp.E.sum(axis=0))/N_PLAQUES     # cost_anual multiplica per N
-    return cost_anual(N_PLAQUES, N_BAT_PLAQUES, E_mitjana, consum)
+def costos(E):
+    cap, pot = N_bateries*capacitat_bateria, N_bateries*potencia_maxima_bateria
+    estat = np.zeros((len(E), len(N_bateries))) # matriu que indica l'energia emmagatzemada a les bat. per cada configuració
+    imp = np.zeros((mes.max() + 1,) + estat.shape)
+    exp = imp.copy()
+    for t, c in enumerate(consum):
+        dif = E[:, t, None] - c
+        flux = np.clip(dif, -np.minimum(estat, pot), np.minimum(cap - estat, pot))  # +càrrega, -descàrrega
+        estat += flux
+        imp[mes[t]] += np.maximum(flux - dif, 0)
+        exp[mes[t]] += np.maximum(dif - flux, 0)
+    compra, venda = preu_electricitat*imp, preu_electricitat_venda*exp
+    if LIMIT_COMPENSACIO:
+        venda = np.minimum(venda, compra)
+    return N*preu_panell/vida_panell + N_bateries*preu_bateria/vida_bateria + (compra - venda).sum(0)
 
-# funcions a maximitzar 
-OBJECTIUS = {"energia": lambda camp: camp.E.sum(), "cost": lambda camp: -cost_camp(camp)}
 
-# 
+def obj_energia(E): return -E.sum(1)
+def obj_cost(E): return costos(E).min(1)
+
+def cerca(obj, betas, gammes):
+    confs = [(b, g) for b in betas for g in gammes]
+    valors = obj(np.array([igual(*c) for c in confs]))
+    return confs[valors.argmin()], valors
+
+def optimitza(obj, b0, g0, max_passades=10):
+    """Canvia les plaques d'una en una fins que cap canvi millora l'objectiu."""
+    B, G = np.full((NF, PF), b0), np.full((NF, PF), g0)
+
+    def parella(f, c, b, g):            # la placa i la de darrere, a qui fa ombra
+        P = placa(b, g, B[f-1, c] if f else None)
+        return P + placa(B[f+1, c], G[f+1, c], b) if f < NF - 1 else P
+
+    E = igual(b0, g0)
+    millor = obj(E[None])[0]
+    for _ in range(max_passades):
+        canvis = False
+        for f, c in np.ndindex(B.shape):
+            base = E - parella(f, c, B[f, c], G[f, c])
+            cands = np.array([base + parella(f, c, b, g) for b, g in CONFS])
+            v = obj(cands)
+            i = v.argmin()
+            if v[i] < millor - 1e-6:
+                (B[f, c], G[f, c]), E, millor, canvis = CONFS[i], cands[i], v[i], True
+        if not canvis:
+            break
+    return B, G, E
 
 
-# A) TOTES AMB LA MATEIXA ORIENTACIÓ (ÒPTIMA)
+# 1. Totes iguals: cerca gruixuda i refinament
+betas, gammes = range(0, 51, 5), range(90, 271, 15)
+optims = []
+for nom, obj in ("ENERGÈTIC", obj_energia), ("ECONÒMIC", obj_cost):
+    (b, g), mapa = cerca(obj, betas, gammes)
+    b, g = cerca(obj, range(max(b-4, 0), min(b+5, 51)),
+                 range(max(g-12, 90), min(g+13, 271), 3))[0]
+    optims.append((nom, obj, b, g))
+    E = igual(b, g)
+    print(f"\nÒPTIM {nom}\nInclinació: {b}°\nOrientació: {g}°\n"
+          f"Producció: {E.sum():.2f} kWh/any\nCost: {obj_cost(E[None])[0]:.2f} €/any")
+
+# mapa, b i g són els de l'última volta (cas econòmic)
+plt.figure(figsize=(8, 4.5))
+plt.contourf(gammes, betas, mapa.reshape(len(betas), -1), 30, cmap="viridis_r")
+plt.colorbar(label="Cost anual mínim (€/any)")
+plt.plot(g, b, "r*", ms=12, label="Òptim")
+plt.gca().set(xlabel="Azimut [°] (180° = sud)", ylabel="Inclinació [°]",
+              title="Terrat de 70 m²: cost anual segons l'orientació")
+plt.legend()
+plt.show()
+
+# 2. Plaques independents
+for nom, obj, b, g in optims:
+    B, G, E = optimitza(obj, b, g)
+    E0 = igual(b, g)
+    print(f"\nÒPTIM {nom} (plaques independents)\n"
+          f"Inclinacions (fila 1 = la del davant):\n{B}\nOrientacions:\n{G}\n"
+          f"Producció: {E.sum():.2f} kWh/any (totes iguals: {E0.sum():.2f})\n"
+          f"Cost: {obj_cost(E[None])[0]:.2f} €/any (totes iguals: {obj_cost(E0[None])[0]:.2f})")
+
+
