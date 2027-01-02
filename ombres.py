@@ -70,7 +70,7 @@ sol_visible = altura_deg > altura_total(azimut_deg)
 # EL GRAFIC NO REPRESENTA UNA FAÇANA CORBA, PERO PEL TIPUS DE GRAFIC ES VEU AIXÍ.
 if __name__ == "__main__":
     x = np.linspace(0, 360, 721)
-    plt.fill_between(x, 0, altura_total(x), color='sienna', alpha=0.5, label='Horitzó')
+    plt.fill_between(x, 0, altura_total(x), color='hotpink', alpha=0.5, label='Horitzó')
     dia = altura_deg > 0
     plt.scatter(azimut_deg[dia], altura_deg[dia], s=1, color='gray', label='Sol')
     plt.xlim(45, 315)
